@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flow Axis - Gestor de Proyectos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Custom Alert Modal -->
+        <div id="alertOverlay" class="alert-overlay" onclick="closeAlert()">
+            <div class="alert-modal" onclick="event.stopPropagation()">
+                <div class="alert-icon" id="alertIcon">ℹ️</div>
+                <div class="alert-title" id="alertTitle">Información</div>
+                <div class="alert-message" id="alertMessage">Mensaje de prueba</div>
+                <div class="alert-actions" id="alertActions">
+                    <!-- Dynamic buttons will be added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 169.72 167.65" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M117.26,134.23l52.46,33.41L84.99,0L0,167.65l53-33.75l32.36,30.16L117.26,134.23z M87.51,16.07l47.75,94.47l-18.59,17.38
+                        L87.74,109.5L87.51,16.07z M82.74,109.03L53.58,127.6l-18.79-17.51l47.73-94.14L82.74,109.03z M87.84,154.89l-0.09-39.45
+                        l25.16,16.02L87.84,154.89z M121.03,130.7l16.58-15.51l19.43,38.44L121.03,130.7z M12.72,153.62l19.72-38.89l16.79,15.64
+                        L12.72,153.62z M82.75,114.95l0.1,39.93l-25.49-23.75L82.75,114.95z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3>Flow Axis</h3>
+                    <small>Gestor de Proyectos</small>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" onclick="showSection('dashboard')">
+                        <span class="nav-icon">📊</span>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showSection('tasks')">
+                        <span class="nav-icon">📋</span>
+                        Tareas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showSection('personnel')">
+                        <span class="nav-icon">👥</span>
+                        Personal
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showSection('materials')">
+                        <span class="nav-icon">📦</span>
+                        Recursos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showSection('costs')">
+                        <span class="nav-icon">💰</span>
+                        Otros Costos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" onclick="showSection('reports')">
+                        <span class="nav-icon">📈</span>
+                        Reportes
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="welcome-text">
+                    <h1>Flow Axis - Gestor de Proyectos</h1>
+                    <p>Bienvenido de vuelta, <strong>Administrador</strong> ⚡</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-secondary" onclick="exportData()">
+                        📊 Exportar Datos
+                    </button>
+                    <button class="btn btn-primary" onclick="showModal('taskModal')">
+                        ➕ Nueva Tarea
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="section active">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Presupuesto Total</h3>
+                        </div>
+                        <div class="card-value" id="totalBudget">$0</div>
+                        <div class="card-change">
+                            <span id="budgetChange">Tareas planificadas</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Ingresos Reales</h3>
+                        </div>
+                        <div class="card-value" id="actualCost">$0</div>
+                        <div class="card-change" id="costVariance">
+                            <span>0% del presupuesto</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Progreso del Proyecto</h3>
+                        </div>
+                        <div class="card-value" id="projectProgress">0%</div>
+                        <div class="progress">
+                            <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Personal con Horas Extras</h3>
+                        </div>
+                        <div class="card-value" id="overtimeCount">0</div>
+                        <div class="card-change warning">
+                            <span>Personas con +8h/día (salario x2)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Tasks -->
+                <div class="table-container">
+                    <h3 style="margin-bottom: 20px;">Tareas Recientes</h3>
+                    <div id="dashboardEmptyState" class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-title">No hay tareas aún</div>
+                        <div class="empty-state-message">Comienza creando tu primera tarea para ver el progreso del proyecto</div>
+                        <button class="btn btn-primary" onclick="showModal('taskModal')">
+                            ➕ Crear Primera Tarea
+                        </button>
+                    </div>
+                    <table class="table" id="dashboardTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Tarea</th>
+                                <th>Asignado</th>
+                                <th>Progreso</th>
+                                <th>Costo</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTasksTable">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks" class="section">
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Gestión de Tareas</h3>
+                        <button class="btn btn-primary" onclick="showModal('taskModal')">
+                            ➕ Nueva Tarea
+                        </button>
+                    </div>
+                    <div id="tasksEmptyState" class="empty-state">
+                        <div class="empty-state-icon">📋</div>
+                        <div class="empty-state-title">No hay tareas registradas</div>
+                        <div class="empty-state-message">Crea tu primera tarea para comenzar a gestionar tu proyecto</div>
+                        <button class="btn btn-primary" onclick="showModal('taskModal')">
+                            ➕ Crear Primera Tarea
+                        </button>
+                    </div>
+                    <table class="table" id="tasksTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Personal Asignado</th>
+                                <th>Tiempo (horas)</th>
+                                <th>Costo Total</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tasksTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Personnel Section -->
+            <section id="personnel" class="section">
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Gestión de Personal</h3>
+                        <button class="btn btn-primary" onclick="showModal('personnelModal')">
+                            ➕ Nuevo Personal
+                        </button>
+                    </div>
+                    
+                    <!-- Personnel Cards -->
+                    <div id="personnelEmptyState" class="empty-state">
+                        <div class="empty-state-icon">👥</div>
+                        <div class="empty-state-title">No hay personal registrado</div>
+                        <div class="empty-state-message">Agrega miembros a tu equipo para asignar tareas</div>
+                        <button class="btn btn-primary" onclick="showModal('personnelModal')">
+                            ➕ Agregar Primer Miembro
+                        </button>
+                    </div>
+                    <div class="personnel-cards" id="personnelCards" style="display: none;">
+                    </div>
+
+                    <!-- Personnel Table -->
+                    <table class="table" id="personnelTable" style="display: none; margin-top: 30px;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Especialidad</th>
+                                <th>Costo/Hora</th>
+                                <th>Horas Asignadas</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="personnelTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Materials Section -->
+            <section id="materials" class="section">
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Gestión de Recursos</h3>
+                        <button class="btn btn-primary" onclick="showModal('materialModal')">
+                            ➕ Nuevo Recurso
+                        </button>
+                    </div>
+                    <div id="materialsEmptyState" class="empty-state">
+                        <div class="empty-state-icon">📦</div>
+                        <div class="empty-state-title">No hay recursos registrados</div>
+                        <div class="empty-state-message">Agrega recursos necesarios para tus proyectos</div>
+                        <button class="btn btn-primary" onclick="showModal('materialModal')">
+                            ➕ Agregar Primer Recurso
+                        </button>
+                    </div>
+                    <table class="table" id="materialsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Recurso</th>
+                                <th>Tipo</th>
+                                <th>Costo/Unidad</th>
+                                <th>Disponibilidad</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="materialsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Other Costs Section -->
+            <section id="costs" class="section">
+                <div class="table-container">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3>Otros Costos</h3>
+                        <button class="btn btn-primary" onclick="showModal('costModal')">
+                            ➕ Nuevo Costo
+                        </button>
+                    </div>
+                    <div id="costsEmptyState" class="empty-state">
+                        <div class="empty-state-icon">💰</div>
+                        <div class="empty-state-title">No hay costos adicionales</div>
+                        <div class="empty-state-message">Registra gastos adicionales del proyecto</div>
+                        <button class="btn btn-primary" onclick="showModal('costModal')">
+                            ➕ Agregar Primer Costo
+                        </button>
+                    </div>
+                    <table class="table" id="costsTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Descripción</th>
+                                <th>Categoría</th>
+                                <th>Costo/Unidad</th>
+                                <th>Cantidad</th>
+                                <th>Total</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="costsTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Section -->
+            <section id="reports" class="section">
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <h3 class="card-title">Costo Personal</h3>
+                        <div class="card-value" id="personnelCostReport">$0</div>
+                        <div class="card-change">
+                            <span id="personnelVariance">Planificado vs Real</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">Costo Recursos</h3>
+                        <div class="card-value" id="materialsCostReport">$0</div>
+                        <div class="card-change">
+                            <span id="materialsVariance">Planificado vs Real</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="card-title">Otros Gastos</h3>
+                        <div class="card-value" id="otherCostReport">$0</div>
+                        <div class="card-change">
+                            <span id="otherVariance">Planificado vs Real</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <h3 style="margin-bottom: 20px;">Personal con Horas Extras</h3>
+                    <div id="reportsEmptyState" class="empty-state">
+                        <div class="empty-state-icon">📈</div>
+                        <div class="empty-state-title">No hay datos para reportes</div>
+                        <div class="empty-state-message">Los reportes aparecerán cuando tengas tareas y personal asignado</div>
+                    </div>
+                    <table class="table" id="overtimeTable" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>Personal</th>
+                                <th>Especialidad</th>
+                                <th>Horas Asignadas/Día</th>
+                                <th>Horas Extras</th>
+                                <th>Salario Ajustado</th>
+                                <th>Tareas Asignadas</th>
+                            </tr>
+                        </thead>
+                        <tbody id="overtimeTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Task Modal -->
+    <div id="taskModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="taskModalTitle">Nueva Tarea</h2>
+                <span class="close" onclick="closeModal('taskModal')">&times;</span>
+            </div>
+            <form id="taskForm">
+                <input type="hidden" id="taskId">
+                <div class="form-group">
+                    <label class="form-label">Nombre de la Tarea</label>
+                    <input type="text" class="form-control" id="taskName" required placeholder="Ingresa el nombre de la tarea">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Personal Asignado</label>
+                        <select class="form-control" id="taskPersonnel" multiple>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Tiempo Estimado (horas)</label>
+                        <input type="number" class="form-control" id="taskTime" min="1" max="1000" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Recursos Necesarios</label>
+                    <select class="form-control" id="taskMaterials" multiple>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Otros Costos</label>
+                    <select class="form-control" id="taskOtherCosts" multiple>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Descripción de la Tarea</label>
+                    <textarea class="form-control" id="taskDescription" rows="3" placeholder="Detalles específicos de la tarea"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('taskModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="taskSubmitBtn">Crear Tarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Personnel Modal -->
+    <div id="personnelModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="personnelModalTitle">Nuevo Personal</h2>
+                <span class="close" onclick="closeModal('personnelModal')">&times;</span>
+            </div>
+            <form id="personnelForm">
+                <input type="hidden" id="personnelId">
+                <div class="form-group">
+                    <label class="form-label">Nombre Completo</label>
+                    <input type="text" class="form-control" id="personnelName" required pattern="[A-Za-zÀ-ÿ\s]+" title="Solo se permiten letras y espacios">
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Costo por Hora ($)</label>
+                        <input type="number" class="form-control" id="personnelRate" min="0.01" max="10000" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Especialidad</label>
+                        <input type="text" class="form-control" id="personnelSpecialty" required placeholder="ej: Desarrollador, Diseñador, etc." pattern="[A-Za-zÀ-ÿ\s]+" title="Solo se permiten letras y espacios">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Foto del Personal</label>
+                    <div class="image-upload">
+                        <input type="file" id="personnelImage" accept="image/*" onchange="previewImage(this, 'personnelImagePreview')">
+                        <label for="personnelImage" class="image-upload-btn">
+                            <div>📷 Subir Foto</div>
+                            <small>Haz clic para seleccionar una imagen</small>
+                        </label>
+                        <img id="personnelImagePreview" class="image-preview" style="display: none;">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('personnelModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="personnelSubmitBtn">Agregar Personal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Material Modal -->
+    <div id="materialModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="materialModalTitle">Nuevo Recurso</h2>
+                <span class="close" onclick="closeModal('materialModal')">&times;</span>
+            </div>
+            <form id="materialForm">
+                <input type="hidden" id="materialId">
+                <div class="form-group">
+                    <label class="form-label">Nombre del Recurso</label>
+                    <input type="text" class="form-control" id="materialName" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Tipo de Recurso</label>
+                        <input type="text" class="form-control" id="materialType" required placeholder="ej: Material, Herramienta, Software">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Costo por Unidad ($)</label>
+                        <input type="number" class="form-control" id="materialCost" min="0" max="1000000" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Tipo de Disponibilidad</label>
+                    <div class="stock-type-toggle">
+                        <button type="button" class="stock-type-btn active" onclick="setStockType('units')">Por Unidades</button>
+                        <button type="button" class="stock-type-btn" onclick="setStockType('service')">Servicio</button>
+                        <button type="button" class="stock-type-btn" onclick="setStockType('unlimited')">Ilimitado</button>
+                    </div>
+                    <input type="hidden" id="stockType" value="units">
+                </div>
+
+                <div class="form-row-three" id="stockFields">
+                    <div class="form-group">
+                        <label class="form-label">Cantidad Disponible</label>
+                        <input type="number" class="form-control" id="materialQuantity" min="0" max="1000000" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Unidad de Medida</label>
+                        <input type="text" class="form-control" id="materialUnit" required placeholder="ej: unidades, kg, horas">
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('materialModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="materialSubmitBtn">Agregar Recurso</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cost Modal -->
+    <div id="costModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="costModalTitle">Nuevo Costo</h2>
+                <span class="close" onclick="closeModal('costModal')">&times;</span>
+            </div>
+            <form id="costForm">
+                <input type="hidden" id="costId">
+                <div class="form-group">
+                    <label class="form-label">Descripción</label>
+                    <input type="text" class="form-control" id="costDescription" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Categoría</label>
+                        <input type="text" class="form-control" id="costCategory" required placeholder="ej: Servicios, Transporte, Otros">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Costo por Unidad ($)</label>
+                        <input type="number" class="form-control" id="costAmount" min="0" max="1000000" step="0.01" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Cantidad</label>
+                    <input type="number" class="form-control" id="costQuantity" min="1" max="10000" required>
+                </div>
+
+                <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('costModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" id="costSubmitBtn">Agregar Costo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/storage.js"></script>
+    <script src="js/calculations.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/modals.js"></script>
+    <script src="js/tables.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
